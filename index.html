@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Digital Kessy — Feedback Generator</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400;1,600&family=Cinzel:wght@400;600;700&family=Cinzel+Decorative:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --black: #0a0008;
+  --purple-mid: #3d1460;
+  --purple: #6b21a8;
+  --purple-light: #9333ea;
+  --purple-glow: #c084fc;
+  --gold: #c9a84c;
+  --gold-light: #e8c97a;
+  --white: #f5f0ff;
+  --muted: #a89bb5;
+  --red: #e05c5c;
+  --green: #6ee7a0;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+  background: var(--black);
+  font-family: 'Cinzel', serif;
+  color: var(--white);
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 24px 12px 60px;
+  overflow-x: hidden;
+}
+ 
+.brand-header { text-align: center; margin-bottom: 24px; }
+.brand-title { font-family: 'Cinzel Decorative', serif; font-size: clamp(11px,3vw,15px); letter-spacing: 0.2em; color: var(--purple-glow); text-transform: uppercase; }
+.brand-sub { font-size: 9px; letter-spacing: 0.3em; color: var(--muted); margin-top: 4px; }
+ 
+.wrap { width: 100%; max-width: 520px; }
+ 
+.editor { background: linear-gradient(135deg,#130020,#1a0030); border: 1px solid #3d1460; border-radius: 14px; padding: 20px; margin-bottom: 20px; box-shadow: 0 0 40px #6b21a820; }
+.etitle { font-size: 10px; letter-spacing: 0.3em; color: var(--purple-glow); text-transform: uppercase; margin: 18px 0 14px; display: flex; align-items: center; gap: 8px; }
+.etitle:first-child { margin-top: 0; }
+.etitle::after { content:''; flex:1; height:1px; background: linear-gradient(to right,#6b21a840,transparent); }
+ 
+.fg { display: flex; flex-direction: column; gap: 4px; margin-bottom: 12px; }
+.fg label { font-size: 9px; letter-spacing: 0.2em; color: var(--muted); text-transform: uppercase; }
+.fg input, .fg textarea {
+  background: #0d0018;
+  border: 1px solid #3d1460;
+  border-radius: 8px;
+  color: var(--white);
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 14px;
+  padding: 9px 12px;
+  outline: none;
+  transition: border-color 0.2s;
+  width: 100%;
+}
+.fg input { font-family: 'Cinzel', serif; font-size: 12px; }
+.fg textarea { resize: vertical; min-height: 70px; line-height: 1.5; }
+.fg input:focus, .fg textarea:focus { border-color: var(--purple-light); }
+ 
+.pcard { background: #0d0018; border: 1px solid #3d1460; border-radius: 10px; padding: 12px; margin-bottom: 10px; }
+.pcard-hd { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+.pnum { font-size: 9px; letter-spacing: 0.2em; color: var(--purple-glow); flex-shrink: 0; }
+.pcard-hd input {
+  background: #130020; border: 1px solid #3d1460; border-radius: 6px;
+  color: var(--white); font-family: 'Cinzel', serif; font-size: 11px;
+  padding: 7px 10px; outline: none; flex: 1;
+}
+.pcard-hd input:focus { border-color: var(--purple-light); }
+.pcard textarea {
+  background: #130020; border: 1px solid #3d1460; border-radius: 6px;
+  color: var(--white); font-family: 'Cormorant Garamond', serif; font-size: 13px;
+  padding: 7px 10px; outline: none; width: 100%; resize: vertical; min-height: 54px; line-height: 1.5;
+}
+.pcard textarea:focus { border-color: var(--purple-light); }
+.delbtn { background: transparent; border: none; color: #c084fc40; cursor: pointer; font-size: 18px; flex-shrink: 0; padding: 0 2px; transition: color 0.2s; }
+.delbtn:hover { color: #c084fc; }
+ 
+.acard { background: #0d0018; border: 1px solid #3d1460; border-radius: 10px; padding: 10px 12px; margin-bottom: 8px; display: flex; align-items: center; gap: 8px; }
+.acard input {
+  background: #130020; border: 1px solid #3d1460; border-radius: 6px;
+  color: var(--white); font-family: 'Cormorant Garamond', serif; font-size: 13px;
+  padding: 7px 10px; outline: none; flex: 1;
+}
+.acard input:focus { border-color: var(--purple-light); }
+ 
+.add-btn { background: transparent; border: 1px dashed #6b21a870; border-radius: 8px; color: var(--purple-glow); cursor: pointer; font-family: 'Cinzel', serif; font-size: 10px; letter-spacing: 0.15em; padding: 9px; text-transform: uppercase; width: 100%; transition: all 0.2s; margin-bottom: 4px; }
+.add-btn:hover { background: #2a004030; border-color: #9333ea; }
+ 
+.gen-btn { background: linear-gradient(135deg,#6b21a8,#9333ea); border: none; border-radius: 10px; color: white; cursor: pointer; font-family: 'Cinzel', serif; font-size: 11px; letter-spacing: 0.25em; margin-top: 18px; padding: 13px; text-transform: uppercase; width: 100%; transition: all 0.25s; box-shadow: 0 4px 20px #9333ea40; }
+.gen-btn:hover { transform: translateY(-1px); box-shadow: 0 6px 28px #9333ea60; }
+ 
+/* OUTPUT */
+.out { display: none; }
+.copy-bar { margin-bottom: 14px; }
+.copy-btn {
+  background: linear-gradient(135deg,#6b21a8,#9333ea);
+  border: none; border-radius: 10px; color: white; cursor: pointer;
+  font-family: 'Cinzel', serif; font-size: 11px; letter-spacing: 0.2em;
+  padding: 13px; text-transform: uppercase; width: 100%;
+  transition: all 0.25s; box-shadow: 0 4px 20px #9333ea40;
+}
+.copy-btn:hover { transform: translateY(-1px); box-shadow: 0 6px 28px #9333ea60; }
+.copy-btn.copied { background: linear-gradient(135deg,#166534,#22c55e); }
+ 
+.preview-box {
+  background: #0d0016;
+  border: 1px solid #2a1040;
+  border-radius: 14px;
+  padding: 24px 20px;
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 15px;
+  line-height: 1.8;
+  color: var(--white);
+  white-space: pre-wrap;
+  word-break: break-word;
+  letter-spacing: 0.01em;
+}
+</style>
+</head>
+<body>
+ 
+<div class="brand-header">
+  <div class="brand-title">Digital Kessy Ghostwriting Studio</div>
+  <div class="brand-sub">Feedback Generator</div>
+</div>
+ 
+<div class="wrap">
+  <div class="editor">
+    <div class="etitle">✦ Student Info</div>
+    <div class="fg"><label>Student Name</label><input type="text" id="fb-name" placeholder="e.g. Temi Adeyemi"></div>
+    <div class="fg"><label>Assessment Title</label><input type="text" id="fb-title" placeholder="e.g. Chapter 1 Submission"></div>
+    <div class="fg"><label>Score (optional)</label><input type="text" id="fb-score" placeholder="e.g. 74/100 or leave blank"></div>
+    <div class="fg"><label>Overall Verdict</label><textarea id="fb-verdict" placeholder="Your overall assessment..."></textarea></div>
+ 
+    <div class="etitle">✦ What You Did Right ✓</div>
+    <div id="fb-rights-list"></div>
+    <button class="add-btn" onclick="addRight()">+ Add Point</button>
+ 
+    <div class="etitle">✦ What Needs Work ✗</div>
+    <div id="fb-needs-list"></div>
+    <button class="add-btn" onclick="addNeed()">+ Add Point</button>
+ 
+    <div class="etitle">✦ Action Items for the Rewrite</div>
+    <div id="fb-actions-list"></div>
+    <button class="add-btn" onclick="addAction()">+ Add Action Item</button>
+ 
+    <div class="etitle">✦ Note from Your Coach</div>
+    <div class="fg"><textarea id="fb-note" placeholder="Personal note to the student..." style="min-height:90px;"></textarea></div>
+ 
+    <button class="gen-btn" onclick="generateFeedback()">✦ Generate Feedback</button>
+  </div>
+ 
+  <div class="out" id="fb-out">
+    <div class="copy-bar">
+      <button class="copy-btn" id="copy-btn" onclick="copyFeedback()">📋 Copy Feedback Text</button>
+    </div>
+    <div class="preview-box" id="fb-preview"></div>
+  </div>
+</div>
+ 
+<script>
+let fbRights = [], fbNeeds = [], fbActions = [];
+ 
+function addRight() { fbRights.push({ id: Date.now() }); renderList('rights'); }
+function addNeed()  { fbNeeds.push({ id: Date.now() });  renderList('needs');  }
+function addAction(){ fbActions.push({ id: Date.now() }); renderList('actions'); }
+ 
+function renderList(type) {
+  const arr   = type === 'rights' ? fbRights : type === 'needs' ? fbNeeds : fbActions;
+  const elId  = type === 'rights' ? 'fb-rights-list' : type === 'needs' ? 'fb-needs-list' : 'fb-actions-list';
+  const el    = document.getElementById(elId);
+ 
+  if (type === 'actions') {
+    el.innerHTML = arr.map((item, i) => `
+      <div class="acard">
+        <input type="text" placeholder="Action item ${i+1}..." id="fa-${item.id}">
+        <button class="delbtn" onclick="removeItem('actions',${item.id})">×</button>
+      </div>`).join('');
+  } else {
+    el.innerHTML = arr.map((item, i) => `
+      <div class="pcard">
+        <div class="pcard-hd">
+          <span class="pnum">0${i+1}</span>
+          <input type="text" placeholder="Point title..." id="ft-${item.id}">
+          <button class="delbtn" onclick="removeItem('${type}',${item.id})">×</button>
+        </div>
+        <textarea placeholder="Explain this point..." id="fb-${item.id}"></textarea>
+      </div>`).join('');
+  }
+}
+ 
+function removeItem(type, id) {
+  if (type === 'rights')        fbRights  = fbRights.filter(x => x.id !== id);
+  else if (type === 'needs')    fbNeeds   = fbNeeds.filter(x => x.id !== id);
+  else                          fbActions = fbActions.filter(x => x.id !== id);
+  renderList(type);
+}
+ 
+function generateFeedback() {
+  const name    = document.getElementById('fb-name').value.trim()    || 'Student';
+  const title   = document.getElementById('fb-title').value.trim()   || 'Assessment';
+  const score   = document.getElementById('fb-score').value.trim();
+  const verdict = document.getElementById('fb-verdict').value.trim();
+  const note    = document.getElementById('fb-note').value.trim();
+ 
+  const line  = '━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━';
+  const thin  = '─────────────────────────────';
+ 
+  let text = '';
+  text += line + '\n';
+  text += `📝 ${title.toUpperCase()} FEEDBACK\n`;
+  text += `Student: ${name}`;
+  if (score) text += `  |  Score: ${score}`;
+  text += '\n' + line + '\n\n';
+ 
+  // Verdict
+  if (verdict) {
+    text += '✦ OVERALL VERDICT\n';
+    text += thin + '\n';
+    text += verdict + '\n\n';
+  }
+ 
+  // Rights
+  if (fbRights.length) {
+    text += '✓ WHAT YOU DID RIGHT\n';
+    text += thin + '\n';
+    fbRights.forEach((item, i) => {
+      const t = document.getElementById('ft-' + item.id)?.value.trim() || '';
+      const b = document.getElementById('fb-' + item.id)?.value.trim() || '';
+      if (t) text += `\n0${i+1}. ${t}\n`;
+      if (b) text += `${b}\n`;
+    });
+    text += '\n';
+  }
+ 
+  // Needs
+  if (fbNeeds.length) {
+    text += '✗ WHAT NEEDS WORK\n';
+    text += thin + '\n';
+    fbNeeds.forEach((item, i) => {
+      const t = document.getElementById('ft-' + item.id)?.value.trim() || '';
+      const b = document.getElementById('fb-' + item.id)?.value.trim() || '';
+      if (t) text += `\n0${i+1}. ${t}\n`;
+      if (b) text += `${b}\n`;
+    });
+    text += '\n';
+  }
+ 
+  // Actions
+  if (fbActions.length) {
+    text += '✦ ACTION ITEMS FOR THE REWRITE\n';
+    text += thin + '\n';
+    fbActions.forEach(item => {
+      const a = document.getElementById('fa-' + item.id)?.value.trim() || '';
+      if (a) text += `• ${a}\n`;
+    });
+    text += '\n';
+  }
+ 
+  // Note
+  if (note) {
+    text += '🖤 NOTE FROM YOUR COACH\n';
+    text += thin + '\n';
+    text += note + '\n\n';
+  }
+ 
+  text += line + '\n';
+  text += 'Digital Kessy Ghostwriting Studio\n';
+  text += 'Coached by Kendra 🖤';
+ 
+  document.getElementById('fb-preview').textContent = text;
+  document.getElementById('fb-out').style.display = 'block';
+ 
+  // Reset copy button
+  const btn = document.getElementById('copy-btn');
+  btn.textContent = '📋 Copy Feedback Text';
+  btn.classList.remove('copied');
+ 
+  // Scroll to output
+  setTimeout(() => document.getElementById('fb-out').scrollIntoView({ behavior: 'smooth' }), 100);
+}
+ 
+function copyFeedback() {
+  const text = document.getElementById('fb-preview').textContent;
+  navigator.clipboard.writeText(text).then(() => {
+    const btn = document.getElementById('copy-btn');
+    btn.textContent = '✓ Copied! Paste anywhere 🖤';
+    btn.classList.add('copied');
+    setTimeout(() => {
+      btn.textContent = '📋 Copy Feedback Text';
+      btn.classList.remove('copied');
+    }, 3000);
+  }).catch(() => {
+    // Fallback for older mobile browsers
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.focus();
+    ta.select();
+    document.execCommand('copy');
+    document.body.removeChild(ta);
+    const btn = document.getElementById('copy-btn');
+    btn.textContent = '✓ Copied! Paste anywhere 🖤';
+    btn.classList.add('copied');
+    setTimeout(() => {
+      btn.textContent = '📋 Copy Feedback Text';
+      btn.classList.remove('copied');
+    }, 3000);
+  });
+}
+ 
+// Init with one of each
+addRight();
+addNeed();
+addAction();
+</script>
+</body>
+</html>
+ 
